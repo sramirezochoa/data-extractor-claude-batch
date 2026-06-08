@@ -1,0 +1,33 @@
+### Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+### IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+*.class
+
+### Spring Boot
+*.jar
+*.war
+
+### Local config — never commit secrets
+.env
+*.env
+
+### Input/output directories — don't commit PDFs or processed output
+input/*.pdf
+processed/
+failed/
+
+# Keep the directory structure tracked in git
+!input/.gitkeep
+!processed/.gitkeep
+!failed/.gitkeep
+
+### OS
+.DS_Store
+Thumbs.db

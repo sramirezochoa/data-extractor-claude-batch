@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: data-extractor-monolith
+
+  # H2 in-memory DB is used exclusively for Spring Batch's job-metadata tables.
+  # All business data (invoices) goes to MongoDB.
+  datasource:
+    url: jdbc:h2:mem:batch-meta;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  batch:
+    job:
+      # Auto-launch the batch job when the application starts — this is a batch app,
+      # not a web service, so immediate execution on startup is the expected behavior.
+      enabled: true
+    jdbc:
+      # Let Spring Batch create its schema tables in H2 on every startup.
+      initialize-schema: always
+
+  data:
+    mongodb:
+      # URI comes from MONGODB_URI environment variable — not set here to avoid
+      # committing credentials. Fallback to localhost for local dev convenience.
+      uri: ${MONGODB_URI:mongodb://localhost:27017}
+      database: invoice_db
+
+  # Enable virtual threads throughout the application.
+  # In a batch context this allows each step to run on a platform-thread-backed
+  # virtual thread pool, improving I/O-heavy workloads (API calls, DB writes).
+  threads:
+    virtual:
+      enabled: true
+
+# Application-specific settings (no secrets).
+app:
+  # Directories — can be overridden via env vars or command-line args.
+  input-dir: ${INPUT_DIR:./input}
+  processed-dir: ${PROCESSED_DIR:./processed}
+  failed-dir: ${FAILED_DIR:./failed}
+
+  claude:
+    # Model — claude-opus-4-8 is the most capable model, appropriate for
+    # structured extraction from noisy/varied invoice formats.
+    model: claude-opus-4-8
+    # Upper bound on tokens Claude may produce per invoice. Keep high enough
+    # for invoices with many line items, but bounded to control cost.
+    max-tokens: 4096
+
+logging:
+  level:
+    com.extractor: DEBUG
+    org.springframework.batch: INFO
+    org.springframework.data.mongodb: INFO
