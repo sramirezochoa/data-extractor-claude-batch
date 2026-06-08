@@ -2,7 +2,7 @@ package com.extractor.service;
 
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
-import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.beta.messages.MessageCreateParams;
 import com.extractor.config.AppProperties;
 import com.extractor.model.Invoice;
 import com.extractor.model.LineItem;
@@ -90,14 +90,14 @@ public class ClaudeInvoiceService {
                 MessageCreateParams.builder()
                         .model(props.claude().model())
                         .maxTokens(props.claude().maxTokens())
-                        .addTool(SaveInvoiceTool.class)
+                        .addTool(SaveInvoiceTool.class) // Registers the tool and its JSON schema with Claude
                         .addUserMessage(buildPrompt(pdfText, fileName))
                         .build());
 
         for (var message : toolRunner) {
             // Observe each message as it streams through the loop.
             // Actual tool execution happens inside SaveInvoiceTool.get().
-            log.debug("Claude turn: role={}", message.role());
+            log.debug("Claude turn: role={}", message._role());
         }
 
         Invoice saved = LAST_SAVED.get();
