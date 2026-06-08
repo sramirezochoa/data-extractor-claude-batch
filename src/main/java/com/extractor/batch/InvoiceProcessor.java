@@ -4,6 +4,7 @@ import com.extractor.config.AppProperties;
 import com.extractor.model.Invoice;
 import com.extractor.repository.InvoiceRepository;
 import com.extractor.service.ClaudeInvoiceService;
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.slf4j.Logger;
@@ -70,7 +71,8 @@ public class InvoiceProcessor implements ItemProcessor<File, ProcessedFile> {
 
     /** Uses PDFBox to extract plain text from all pages of a PDF. */
     private String extractText(File pdfFile) throws IOException {
-        try (PDDocument doc = PDDocument.load(pdfFile)) {
+        // PDFBox 3.x replaced PDDocument.load() with Loader.getPDDocument()
+        try (PDDocument doc = Loader.loadPDF(pdfFile)) {
             PDFTextStripper stripper = new PDFTextStripper();
             return stripper.getText(doc);
         }
