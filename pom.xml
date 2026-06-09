@@ -12,7 +12,7 @@
     </parent>
 
     <groupId>com.extractor</groupId>
-    <artifactId>data-extractor-monolith</artifactId>
+    <artifactId>data-extractor-claude-mono-batch</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>data-extractor-monolith</name>
     <description>AI-powered document data extractor using Claude tool use and MongoDB</description>
